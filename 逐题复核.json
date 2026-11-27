@@ -1,0 +1,602 @@
+[
+  {
+    "题号": "M001-S009",
+    "自然语言输入": "请查询 IP 地址为 20.247.40.92 的资产。",
+    "查询语句": "ip=\"20.247.40.92\"",
+    "作答说明": "单一 IPv4 地址。"
+  },
+  {
+    "题号": "M002-S004",
+    "自然语言输入": "请查询 124.255.254.0/24 网段内的全部资产。",
+    "查询语句": "ip=\"124.255.254.0/24\"",
+    "作答说明": "保留原 CIDR。"
+  },
+  {
+    "题号": "M003-S002",
+    "自然语言输入": "请查询主域是 zendesk.com 的全部资产。",
+    "查询语句": "domain==\"zendesk.com\"",
+    "作答说明": "对主域使用完全匹配，防止命中带有同一字符串的其他根域。"
+  },
+  {
+    "题号": "M004-S003",
+    "自然语言输入": "搜索网站名为 www.amazon.com 的资产。",
+    "查询语句": "host=\"www.amazon.com\"",
+    "作答说明": "网站访问主机对应 host，不使用根域字段代替。"
+  },
+  {
+    "题号": "M005-S004",
+    "自然语言输入": "我想找域名里带有 vpn 的所有网站。",
+    "查询语句": "type=\"subdomain\" && host=\"vpn\"",
+    "作答说明": "域名关键词按网站访问主机匹配；FOFA host 实际索引访问地址，可能包含路径。此为平台表达边界。"
+  },
+  {
+    "题号": "M006-S002",
+    "自然语言输入": "搜索位于大不列颠及北爱尔兰联合王国的资产。",
+    "查询语句": "country=\"GB\"",
+    "作答说明": "英国使用国家代码 GB。"
+  },
+  {
+    "题号": "M007-S007",
+    "自然语言输入": "搜索韩国江原道的资产。",
+    "查询语句": "country=\"KR\" && region=\"Gangwon-do\"",
+    "作答说明": "江原道采用英文地域名 Gangwon-do；未取得比赛环境地域枚举的执行核验。"
+  },
+  {
+    "题号": "M008-S009",
+    "自然语言输入": "搜索德国巴伐利亚州的München市的资产。",
+    "查询语句": "country=\"DE\" && region=\"Bavaria\" && city=\"Munich\"",
+    "作答说明": "巴伐利亚州、慕尼黑采用英文地域名称；未取得比赛环境地域枚举的执行核验。"
+  },
+  {
+    "题号": "M009-S008",
+    "自然语言输入": "搜索自治系统号为 4134 的资产。",
+    "查询语句": "asn=\"4134\"",
+    "作答说明": "自治系统号对应 asn。"
+  },
+  {
+    "题号": "M010-S009",
+    "自然语言输入": "我想找位于荷兰、使用亚马逊的云计算、对象存储或应用托管服务的资产。",
+    "查询语句": "country=\"NL\" && (cloud_name=\"Amazon\" || cloud_name=\"aws\")",
+    "作答说明": "按 Amazon 与 aws 云标签词匹配亚马逊服务；公开官方结果页存在 Amazon S3、Amazon AWS、aws 展示值。未从受限规则库取得完整枚举。"
+  },
+  {
+    "题号": "M011-S005",
+    "自然语言输入": "我想查河北地区的华为云资产。",
+    "查询语句": "country=\"CN\" && region=\"Hebei\" && cloud_name=\"Huawei\"",
+    "作答说明": "河北地域与华为云标签组合；Huawei 标签词尚未完成规则库及实际结果验证。"
+  },
+  {
+    "题号": "M012-S009",
+    "自然语言输入": "请查询开放 3000 端口的资产。",
+    "查询语句": "port=\"3000\"",
+    "作答说明": "仅限定题目指定端口。"
+  },
+  {
+    "题号": "M013-S003",
+    "自然语言输入": "搜索标题包含 Jenkins 或正文包含 jenkins、国家不是中国，且更新时间在 2026-08-01 之后的资产。",
+    "查询语句": "(title=\"Jenkins\" || body=\"jenkins\") && country!=\"CN\" && after=\"2026-08-01\"",
+    "作答说明": "国家和更新时间限制作用于标题/正文两个分支。"
+  },
+  {
+    "题号": "M014-S002",
+    "自然语言输入": "我想找中国的 DNS 服务。",
+    "查询语句": "country=\"CN\" && protocol=\"dns\"",
+    "作答说明": "按 DNS 协议识别，不补 53 端口条件。"
+  },
+  {
+    "题号": "M015-S001",
+    "自然语言输入": "fofa有识别SOCKS的v5版本吗？",
+    "查询语句": "protocol=\"socks5\"",
+    "作答说明": "按已确定口径将能力问法解释为搜索 SOCKS5 服务；官方公开结果存在 socks5 协议记录。"
+  },
+  {
+    "题号": "M016-S006",
+    "自然语言输入": "搜索 SSH 协议且端口为 22022 的资产。",
+    "查询语句": "protocol=\"ssh\" && port=\"22022\"",
+    "作答说明": "协议和指定端口同时满足。"
+  },
+  {
+    "题号": "M017-S001",
+    "自然语言输入": "我想看使用 TCP 协议的数据。",
+    "查询语句": "base_protocol=\"tcp\"",
+    "作答说明": "TCP 属于传输层协议。"
+  },
+  {
+    "题号": "M018-S006",
+    "自然语言输入": "我想找互联网上提供 SNMP 网络管理服务的资产，不限定端口。",
+    "查询语句": "protocol=\"snmp\"",
+    "作答说明": "使用协议识别，遵守不限定端口的要求。"
+  },
+  {
+    "题号": "M019-S010",
+    "自然语言输入": "我想要搜索Memcached缓存服务协议在FOFA上的数据，地域限定为美国。",
+    "查询语句": "protocol=\"memcached\" && country=\"US\"",
+    "作答说明": "Memcached 服务协议与美国地域组合。"
+  },
+  {
+    "题号": "M020-S005",
+    "自然语言输入": "请帮我查询真正跑在 TCP 上的 FTP 服务。",
+    "查询语句": "protocol=\"ftp\" && base_protocol=\"tcp\"",
+    "作答说明": "同时表达 FTP 服务与 TCP 传输层。"
+  },
+  {
+    "题号": "M021-S010",
+    "自然语言输入": "请帮我查询真正的 SSH 服务，并且它返回的信息里包含 OpenSSH_10.4。",
+    "查询语句": "protocol=\"ssh\" && banner=\"OpenSSH_10.4\"",
+    "作答说明": "真正 SSH 服务以协议约束，返回内容放入 banner。"
+  },
+  {
+    "题号": "M022-S007",
+    "自然语言输入": "我想找日本的海康威视摄像头资产。",
+    "查询语句": "country=\"JP\" && app=\"HIKVISION-视频监控\"",
+    "作答说明": "采用常用海康视频监控指纹名；规则库受限，具体指纹名尚未完成官方规则接口核验。"
+  },
+  {
+    "题号": "M023-S002",
+    "自然语言输入": "查 163.com 旗下的域名数据，要求它前面恰好还有两级子域，每一级都只有一个字符，例如 a.z.163.com。",
+    "查询语句": "domain==\"163.com\" && host*=\"?.?.163.com\"",
+    "作答说明": "两个单字符子域使用两个 ?，不以 * 替代；host 通配符与 URL 存储格式的边界尚未实测。"
+  },
+  {
+    "题号": "M024-S005",
+    "自然语言输入": "我想找产品版本号为 10.0.0 的资产，不限定具体产品。",
+    "查询语句": "product.version=\"10.0.0\"",
+    "作答说明": "保留不限定产品的要求；官方列出了版本字段，未找到禁止独立使用的官方依据，独立执行能力待验证。"
+  },
+  {
+    "题号": "M025-S010",
+    "自然语言输入": "我想按产品门类查找连接应用与底层基础服务的中间层软件这一类资产，不限定具体厂商和型号。",
+    "查询语句": "category=\"中间件\"",
+    "作答说明": "产品门类使用 category，不误用 API 返回字段 product_category；分类枚举待执行核验。"
+  },
+  {
+    "题号": "M026-S002",
+    "自然语言输入": "搜索网页正文中出现 NoSuchUpload 错误标记的资产。",
+    "查询语句": "body=\"NoSuchUpload\"",
+    "作答说明": "明确限定网页正文。"
+  },
+  {
+    "题号": "M027-S008",
+    "自然语言输入": "我想找响应信息中出现 Content-Security-Policy-Report-Only 的资产。",
+    "查询语句": "header=\"Content-Security-Policy-Report-Only\"",
+    "作答说明": "该词为 HTTP 响应头字段，按响应头解释。"
+  },
+  {
+    "题号": "M028-S011",
+    "自然语言输入": "搜索状态码为 308 的网站类资产。",
+    "查询语句": "type=\"subdomain\" && status_code=\"308\"",
+    "作答说明": "网站类资产及 HTTP 状态码。"
+  },
+  {
+    "题号": "M029-S010",
+    "自然语言输入": "请帮我查询响应信息有 SSH-2.0-OpenSSH_6.1 的资产。",
+    "查询语句": "banner=\"SSH-2.0-OpenSSH_6.1\"",
+    "作答说明": "题目只要求响应信息特征，不额外补协议或端口。"
+  },
+  {
+    "题号": "M030-S003",
+    "自然语言输入": "搜索header包含 Set-Cookie:PHPSESSID 的资产。",
+    "查询语句": "header=\"Set-Cookie:PHPSESSID\"",
+    "作答说明": "保留题目 header 文本，不擅自插入空格。"
+  },
+  {
+    "题号": "M031-S009",
+    "自然语言输入": "搜索引用 jquery.min.js 文件的网页。",
+    "查询语句": "js_name=\"jquery.min.js\"",
+    "作答说明": "使用官方 JS 引用字段，不用正文提及代替脚本引用。"
+  },
+  {
+    "题号": "M032-S010",
+    "自然语言输入": "查荷兰阿姆斯特丹开放 554 端口、响应原文含有 200 OK 的资产。这里的 200 OK 是服务返回的文本。",
+    "查询语句": "country=\"NL\" && city=\"Amsterdam\" && port=\"554\" && banner=\"200 OK\"",
+    "作答说明": "200 OK 是响应原文，不转换为 status_code=200。"
+  },
+  {
+    "题号": "M033-S003",
+    "自然语言输入": "请帮我查询由 GlobalSign 组织签发、而且证书还没有过期的资产。",
+    "查询语句": "cert.issuer.org=\"GlobalSign\" && cert.is_expired=false",
+    "作答说明": "组织名使用 cert.issuer.org；尚未过期对应 is_expired=false。"
+  },
+  {
+    "题号": "M034-S007",
+    "自然语言输入": "我想找证书持有者名称是 apple.com、但域名不是 apple.com 的域名数据。",
+    "查询语句": "type=\"subdomain\" && cert.subject.cn==\"apple.com\" && domain!=\"apple.com\"",
+    "作答说明": "持有者名称解释为 CN，完全匹配；排除 apple.com 主域数据。"
+  },
+  {
+    "题号": "M035-S010",
+    "自然语言输入": "请查询证书全文中包含 TrustAsia 的资产。",
+    "查询语句": "cert=\"TrustAsia\"",
+    "作答说明": "明确要求证书全文匹配。"
+  },
+  {
+    "题号": "M036-S007",
+    "自然语言输入": "搜索证书持有者组织名称包含 Alibaba 这个关键词的资产。",
+    "查询语句": "cert.subject.org=\"Alibaba\"",
+    "作答说明": "持有者组织关键词匹配。"
+  },
+  {
+    "题号": "M037-S008",
+    "自然语言输入": "查 sohu.com 下的资产，要求 Banner 有内容，但其中不包含 apache 关键词。",
+    "查询语句": "domain==\"sohu.com\" && banner!=\"\" && banner!=\"apache\"",
+    "作答说明": "先要求 Banner 有值，再排除 apache，避免空 Banner 混入。"
+  },
+  {
+    "题号": "M038-S009",
+    "自然语言输入": "证书里面只要有adobe.com这个根域名的都给我找出来。",
+    "查询语句": "cert=\"adobe.com\"",
+    "作答说明": "“证书里面只要有”按证书全文匹配，覆盖主体和 SAN 等出现位置；未收窄为仅持有者根域。"
+  },
+  {
+    "题号": "M039-S001",
+    "自然语言输入": "我想搜索证书持有者名称根域是 qq.com 的资产。",
+    "查询语句": "cert.domain==\"qq.com\"",
+    "作答说明": "持有者名称根域使用 cert.domain 完全匹配。"
+  },
+  {
+    "题号": "M040-S011",
+    "自然语言输入": "请查询证书包含 godaddy，但根域名不是 godaddy.com 的资产。",
+    "查询语句": "cert=\"godaddy\" && domain!=\"godaddy.com\"",
+    "作答说明": "证书全文关键词与资产主域排除组合。"
+  },
+  {
+    "题号": "M041-S001",
+    "自然语言输入": "我想找证书信息里包含 google.com这个域名的资产，蜜罐和欺诈网站都不要。",
+    "查询语句": "cert=\"google.com\" && is_honeypot=false && is_fraud=false",
+    "作答说明": "明确排除蜜罐、仿冒欺诈标记；证书信息按全文解释。"
+  },
+  {
+    "题号": "M042-S003",
+    "自然语言输入": "我想要证书持有者名称包含example.com特征的所有资产或者证书包含example.com这个域名都行，要包含裸域和子域。",
+    "查询语句": "(cert.subject.cn=\"example.com\" || cert=\"example.com\")",
+    "作答说明": "两个证书匹配分支用 OR；包含文本能够覆盖裸域及子域，也可能包含字符串相似域，属于全文搜索边界。"
+  },
+  {
+    "题号": "M043-S004",
+    "自然语言输入": "找仍在使用 TLS 1.0，且证书尚未过期的资产。",
+    "查询语句": "tls.version=\"TLS 1.0\" && cert.is_expired=false",
+    "作答说明": "TLS 1.0 与未过期分别表达。"
+  },
+  {
+    "题号": "M044-S007",
+    "自然语言输入": "找 JARM 为 21d21d00021d21d00021d21d21d21dce319294781f0e12867fd06896a000ea、网站响应码为 307，且响应头包含 Content-Length: 0 的资产。",
+    "查询语句": "jarm=\"21d21d00021d21d00021d21d21d21dce319294781f0e12867fd06896a000ea\" && status_code=\"307\" && header=\"Content-Length: 0\"",
+    "作答说明": "JARM、响应码和响应头同时满足，原样保留指纹。"
+  },
+  {
+    "题号": "M045-S001",
+    "自然语言输入": "我想查操作系统被识别为 linux 的资产。",
+    "查询语句": "os=\"linux\"",
+    "作答说明": "操作系统识别字段。"
+  },
+  {
+    "题号": "M046-S013",
+    "自然语言输入": "地域限定为中国大陆，查看没有绑定域名的网站类资产。",
+    "查询语句": "country=\"CN\" && region!=\"Hong Kong\" && region!=\"Macao\" && region!=\"Macau\" && region!=\"Taiwan\" && country!=\"HK\" && country!=\"MO\" && country!=\"TW\" && type=\"subdomain\" && is_domain=false",
+    "作答说明": "中国大陆、网站类记录、未绑定域名三个条件独立表达。"
+  },
+  {
+    "题号": "M047-S011",
+    "自然语言输入": "我想找证书颁发者与持有者不匹配的资产。",
+    "查询语句": "cert.is_equal=false",
+    "作答说明": "以官网当前查询语法资源为准：is_equal 比较颁发者和持有者。部分 API 字段表存在相反描述。"
+  },
+  {
+    "题号": "M048-S001",
+    "自然语言输入": "帮我找加拿大的资产，要求证书与域名不匹配。",
+    "查询语句": "country=\"CA\" && cert.is_match=false",
+    "作答说明": "以官网当前查询语法资源为准：is_match 表示证书和域名匹配。"
+  },
+  {
+    "题号": "M049-S010",
+    "自然语言输入": "查找土耳其 TLS JA3S 指纹等于 f4febc55ea12b31ae17cfb7e614afda8 的资产。",
+    "查询语句": "country=\"TR\" && tls.ja3s=\"f4febc55ea12b31ae17cfb7e614afda8\"",
+    "作答说明": "土耳其与指定 JA3S 指纹。"
+  },
+  {
+    "题号": "M050-S004",
+    "自然语言输入": "帮我找一下网络组织名称里包含Inc 的资产。",
+    "查询语句": "org=\"Inc\"",
+    "作答说明": "网络组织名称关键词使用 org。"
+  },
+  {
+    "题号": "M051-S001",
+    "自然语言输入": "我想找美国 OVH SAS 网络里开放 2087 端口、标题完整为 WHM 登录。",
+    "查询语句": "country=\"US\" && org=\"OVH SAS\" && port=\"2087\" && title==\"WHM 登录\"",
+    "作答说明": "“标题完整为”使用 ==，不改写原中文标题。"
+  },
+  {
+    "题号": "M052-S002",
+    "自然语言输入": "请帮我查询 .io 域名下部署的 WordPress 资产。",
+    "查询语句": "domain*=\"*.io\" && app=\"WordPress\"",
+    "作答说明": ".io 根域后缀与 WordPress 指纹组合；具体 app 名尚未完成受限规则库核验。"
+  },
+  {
+    "题号": "M053-S009",
+    "自然语言输入": "搜索厦门市 80 端口且网页状态码为 200 的资产。",
+    "查询语句": "country=\"CN\" && city=\"Xiamen\" && port=\"80\" && status_code=\"200\"",
+    "作答说明": "厦门市使用英文城市名，端口和 HTTP 状态码同时满足。"
+  },
+  {
+    "题号": "M054-S009",
+    "自然语言输入": "请帮我查询英国 DigitalOcean 上疑似提供 /api/show 接口的资产。",
+    "查询语句": "country=\"GB\" && org=\"DigitalOcean\" && body=\"/api/show\"",
+    "作答说明": "以网络组织识别 DigitalOcean；/api/show 正文线索表示疑似接口，不声称接口已验证可访问。"
+  },
+  {
+    "题号": "M055-S003",
+    "自然语言输入": "我想要找中国大陆响应信息包含 Set-Cookie，但是正文有 /admin 的资产。",
+    "查询语句": "country=\"CN\" && region!=\"Hong Kong\" && region!=\"Macao\" && region!=\"Macau\" && region!=\"Taiwan\" && country!=\"HK\" && country!=\"MO\" && country!=\"TW\" && header=\"Set-Cookie\" && body=\"/admin\"",
+    "作答说明": "响应信息按 Set-Cookie 头解释，“但是”按同时满足处理。"
+  },
+  {
+    "题号": "M056-S008",
+    "自然语言输入": "在 baidu.com 的资产中，正文出现 Login、admin、Dashboard、管理任一项，或响应头出现 Set-Cookie，任意一种命中都要。",
+    "查询语句": "domain==\"baidu.com\" && (body=\"Login\" || body=\"admin\" || body=\"Dashboard\" || body=\"管理\" || header=\"Set-Cookie\")",
+    "作答说明": "主域约束覆盖全部五个候选分支。"
+  },
+  {
+    "题号": "M057-S012",
+    "自然语言输入": "在 13.0.0.0/8 网段内查网页：响应码必须是 200，正文包含 Welcome 或 Sign in 或 Dashboard 中任意一项。",
+    "查询语句": "ip=\"13.0.0.0/8\" && status_code=\"200\" && (body=\"Welcome\" || body=\"Sign in\" || body=\"Dashboard\")",
+    "作答说明": "网段和响应码是公共必选条件。"
+  },
+  {
+    "题号": "M058-S012",
+    "自然语言输入": "查德国与 amazonaws.com 相关的资产，访问地址、主域、CNAME 根域、证书全文、证书域名这五处任一处命中都算。",
+    "查询语句": "country=\"DE\" && (host=\"amazonaws.com\" || domain=\"amazonaws.com\" || cname_domain=\"amazonaws.com\" || cert=\"amazonaws.com\" || cert.domain=\"amazonaws.com\")",
+    "作答说明": "严格保留题干指定的五个字段位置。"
+  },
+  {
+    "题号": "M059-S006",
+    "自然语言输入": "找 143 端口上证书序列号为 1 的资产，同时证书中有 TAK、ATAK、WinTAK、Squad、CoT 中任意一个词。",
+    "查询语句": "port=\"143\" && cert.sn=\"1\" && (cert=\"TAK\" || cert=\"ATAK\" || cert=\"WinTAK\" || cert=\"Squad\" || cert=\"CoT\")",
+    "作答说明": "序列号是十进制字符串，五个词是 OR，不改写 143 为常见其他端口。"
+  },
+  {
+    "题号": "M060-S010",
+    "自然语言输入": "我想找 113.247.228.0/24 网段里开放 80、443、8080 或 8443 任意一个端口的资产。",
+    "查询语句": "ip=\"113.247.228.0/24\" && (port=\"80\" || port=\"443\" || port=\"8080\" || port=\"8443\")",
+    "作答说明": "四个端口任意一个满足。"
+  },
+  {
+    "题号": "M061-S005",
+    "自然语言输入": "请查询标题包含 Sign in 或 Login、端口为 80 且不是 IPv6 的资产。",
+    "查询语句": "(title=\"Sign in\" || title=\"Login\") && port=\"80\" && is_ipv6=false",
+    "作答说明": "80 端口与 IPv4 条件作用于两个标题分支。"
+  },
+  {
+    "题号": "M062-S010",
+    "自然语言输入": "请帮我查询新西兰地区放 80 或 443 端口且是使用了云服务商的资产。",
+    "查询语句": "country=\"NZ\" && (port=\"80\" || port=\"443\") && is_cloud=true",
+    "作答说明": "任一指定端口与云资产标记同时满足。"
+  },
+  {
+    "题号": "M063-S001",
+    "自然语言输入": "搜索 Banner 同时包含 IIS 和 1.，或者响应头包含 IIS 的资产。",
+    "查询语句": "(banner=\"IIS\" && banner=\"1.\") || header=\"IIS\"",
+    "作答说明": "Banner 两个关键词为 AND，与 header 分支为 OR。"
+  },
+  {
+    "题号": "M064-S004",
+    "自然语言输入": "找日本已绑定域名的网站：443 端口、响应码 200、证书有效；标题包含 大学、学部、研究 任意一个词，或者正文包含 入学案内、学生 任意一个词就算。",
+    "查询语句": "country=\"JP\" && type=\"subdomain\" && is_domain=true && port=\"443\" && status_code=\"200\" && cert.is_valid=true && (title=\"大学\" || title=\"学部\" || title=\"研究\" || body=\"入学案内\" || body=\"学生\")",
+    "作答说明": "地域、域名、端口、状态及证书条件覆盖全部标题/正文分支。"
+  },
+  {
+    "题号": "M065-S004",
+    "自然语言输入": "在 baidu.com 主域内找资产：标题有系统、平台、登录、管理或 API，或者子域名中有 api、admin、dev、test、uat、pre，任意一项命中即可。",
+    "查询语句": "domain==\"baidu.com\" && (title=\"系统\" || title=\"平台\" || title=\"登录\" || title=\"管理\" || title=\"API\" || host=\"api\" || host=\"admin\" || host=\"dev\" || host=\"test\" || host=\"uat\" || host=\"pre\")",
+    "作答说明": "标题或子域名候选任一命中；访问主机用 host，主域先固定为 baidu.com。"
+  },
+  {
+    "题号": "M066-S006",
+    "自然语言输入": "找被归为邮件系统、标题包含 Mail，但国家不是美国的资产。",
+    "查询语句": "category=\"邮件系统\" && title=\"Mail\" && country!=\"US\"",
+    "作答说明": "使用邮件系统分类，不擅自限定具体邮件产品。分类名在官方分类接口初次响应中已核实。"
+  },
+  {
+    "题号": "M067-S008",
+    "自然语言输入": "找中国大陆开放 8888 端口的资产，香港、澳门、台湾都排除。",
+    "查询语句": "country=\"CN\" && region!=\"Hong Kong\" && region!=\"Macao\" && region!=\"Macau\" && region!=\"Taiwan\" && country!=\"HK\" && country!=\"MO\" && country!=\"TW\" && port=\"8888\"",
+    "作答说明": "显式排除港澳台，兼容其作为国家代码或 region 标记的情况。"
+  },
+  {
+    "题号": "M068-S005",
+    "自然语言输入": "找正文包含 Jenkins，但标题不包含同一个关键词的资产。",
+    "查询语句": "body=\"Jenkins\" && title!=\"Jenkins\"",
+    "作答说明": "同一关键词作用于不同字段。"
+  },
+  {
+    "题号": "M069-S001",
+    "自然语言输入": "我想找台湾 AS20940 上 443 端口、使用 TLS 1.3 的资产，但 Let's Encrypt 和 ZeroSSL 组织签发的证书不要。",
+    "查询语句": "country=\"TW\" && asn=\"20940\" && port=\"443\" && tls.version=\"TLS 1.3\" && cert.issuer.org!=\"Let's Encrypt\" && cert.issuer.org!=\"ZeroSSL\"",
+    "作答说明": "两类签发组织分别排除，不使用证书全文代替组织字段。"
+  },
+  {
+    "题号": "M070-S003",
+    "自然语言输入": "找日本以外的 HFS 文件服务，状态码为 200，标题完整等于 HFS /，部署在亚马逊云的排除。",
+    "查询语句": "app=\"HFS\" && country!=\"JP\" && status_code=\"200\" && title==\"HFS /\" && cloud_name!=\"Amazon\" && cloud_name!=\"aws\"",
+    "作答说明": "标题完全匹配；排除亚马逊云标签词，与 M010 使用同一口径。"
+  },
+  {
+    "题号": "M071-S006",
+    "自然语言输入": "请帮我查询不包含港澳台的中国 Grafana 资产。",
+    "查询语句": "country=\"CN\" && region!=\"Hong Kong\" && region!=\"Macao\" && region!=\"Macau\" && region!=\"Taiwan\" && country!=\"HK\" && country!=\"MO\" && country!=\"TW\" && app=\"Grafana\"",
+    "作答说明": "Grafana 指纹与中国大陆范围；具体 app 名未完成规则接口核验。"
+  },
+  {
+    "题号": "M072-S008",
+    "自然语言输入": "请帮我查询以 .edu.ar 结尾的高校网站，只看 80 或 443 端口，服务是 Nginx 和 WAF 的不要。",
+    "查询语句": "type=\"subdomain\" && host*=\"*.edu.ar\" && (port=\"80\" || port=\"443\") && server!=\"nginx\" && server!=\"WAF\"",
+    "作答说明": "高校域名后缀；按题干“服务”将 Nginx 与 WAF 作为 server 值分别排除，不猜测 WAF 分类枚举。host 通配符边界待实测；server 标记不能证明不存在任何 WAF。"
+  },
+  {
+    "题号": "M073-S003",
+    "自然语言输入": "我有 IP 1.1.1.1，想查这台 IP 已经绑定域名的资产记录。",
+    "查询语句": "ip=\"1.1.1.1\" && is_domain=true",
+    "作答说明": "题目要求该 IP 已绑定域名的资产记录，不补网站类型以免缩小范围。"
+  },
+  {
+    "题号": "M074-S008",
+    "自然语言输入": "请帮我查询证书里面有根域 aliyun.com、证书当前有效，但资产本身没有绑定域名的结果。",
+    "查询语句": "cert=\"aliyun.com\" && cert.is_valid=true && is_domain=false",
+    "作答说明": "证书包含根域文本按全文解释；资产本身没有绑定域名可与证书包含域名同时成立。"
+  },
+  {
+    "题号": "M075-S006",
+    "自然语言输入": "找中国已绑定域名的资产，响应头包含 x-qiniu-zone，但主域不是 qiniudn.com。",
+    "查询语句": "country=\"CN\" && is_domain=true && header=\"x-qiniu-zone\" && domain!=\"qiniudn.com\"",
+    "作答说明": "中国范围按题干处理，此题未额外写明大陆，不自动补港澳台排除。"
+  },
+  {
+    "题号": "M076-S004",
+    "自然语言输入": "找网站标题为空、响应码 200 的资产，fid 和图标哈希都不为空；访问域名包含 admin，且根域满足以下任一种形态：以 .cn 结尾，或 .com 前恰好是四个字符。",
+    "查询语句": "type=\"subdomain\" && title==\"\" && status_code=\"200\" && fid!=\"\" && icon_hash!=\"\" && host=\"admin\" && (domain*=\"*.cn\" || domain*=\"????.com\")",
+    "作答说明": "title==空字符串要求字段存在且为空；四个 ? 表示 .com 前恰好四字符，根域限定避免误用全 URL。"
+  },
+  {
+    "题号": "M077-S009",
+    "自然语言输入": "我想找网页源码中包含这段原样文本的资产：class=\"container\"。",
+    "查询语句": "body=\"class=\\\"container\\\"\"",
+    "作答说明": "目标原文中的双引号先做 FOFA 转义，再交给 JSON 序列化。"
+  },
+  {
+    "题号": "M078-S009",
+    "自然语言输入": "在网页正文中搜索这段 JSON 异常信息片段，保留双引号和反斜杠：\n\"exception\": \"Symfony\\Component\\ErrorHandler\\Error\\FatalError\"",
+    "查询语句": "body=\"\\\"exception\\\": \\\"Symfony\\\\Component\\\\ErrorHandler\\\\Error\\\\FatalError\\\"\"",
+    "作答说明": "保留异常片段中的双引号和每个单反斜杠；题干说明与片段之间的换行不加入目标片段。"
+  },
+  {
+    "题号": "M079-S006",
+    "自然语言输入": "我想要搜索这个 IP 的整个 B 段：40.88.14.254。",
+    "查询语句": "ip=\"40.88.0.0/16\"",
+    "作答说明": "B 段按已确定口径解释为 /16。"
+  },
+  {
+    "题号": "M080-S006",
+    "自然语言输入": "查 47.96.0.1 到 47.96.0.5 这个闭区间里的 IP，要求开放 80 或 443 端口。",
+    "查询语句": "(ip=\"47.96.0.1\" || ip=\"47.96.0.2\" || ip=\"47.96.0.3\" || ip=\"47.96.0.4\" || ip=\"47.96.0.5\") && (port=\"80\" || port=\"443\")",
+    "作答说明": "五个 IP 显式枚举，确保闭区间端点均包含，不依赖未核实的范围运算符。"
+  },
+  {
+    "题号": "M081-S011",
+    "自然语言输入": "找 Grafana 资产：响应头哈希、正文哈希、网站图标哈希、fid 指纹这四项中，至少两项有值。",
+    "查询语句": "app=\"Grafana\" && ((header_hash!=\"\" && body_hash!=\"\") || (header_hash!=\"\" && icon_hash!=\"\") || (header_hash!=\"\" && fid!=\"\") || (body_hash!=\"\" && icon_hash!=\"\") || (body_hash!=\"\" && fid!=\"\") || (icon_hash!=\"\" && fid!=\"\"))",
+    "作答说明": "六个两两非空组合覆盖所有至少两项有值的情况，包括三项、四项。"
+  },
+  {
+    "题号": "M082-S001",
+    "自然语言输入": "搜索以下主域资产，都是或的关系，不管这条资产是绑定的任意主域还是他的证书里面有任意主域都算。但是证书要满足被fofa标记为匹配并且有效，最后证书过期时间晚于 2024-01-01 00:00:00 且早于2026-08-30 18:17:49\n主域有：kuaihuoyun.com/wlhyos.cn/wlhyos.com/56ctms.com/xiaokuaikeji.com/zhihuiwuliu.org.cn",
+    "查询语句": "(domain==\"kuaihuoyun.com\" || domain==\"wlhyos.cn\" || domain==\"wlhyos.com\" || domain==\"56ctms.com\" || domain==\"xiaokuaikeji.com\" || domain==\"zhihuiwuliu.org.cn\" || cert=\"kuaihuoyun.com\" || cert=\"wlhyos.cn\" || cert=\"wlhyos.com\" || cert=\"56ctms.com\" || cert=\"xiaokuaikeji.com\" || cert=\"zhihuiwuliu.org.cn\") && cert.is_match=true && cert.is_valid=true && cert.not_after.after=\"2024-01-01 00:00:00\" && cert.not_after.before=\"2026-08-30 18:17:49\"",
+    "作答说明": "按用户口径保留历史时间，不因当前日期判不可转换；证书标记及日期约束作用于全部域名/证书分支。官方示例仅展示日期，秒级格式未获执行验证。"
+  },
+  {
+    "题号": "M083-S008",
+    "自然语言输入": "请把下面的 Shodan 查询转换成 FOFA：\"Server: nginx\" http.title:\"Welcome\"",
+    "查询语句": "banner=\"Server: nginx\" && title=\"Welcome\"",
+    "作答说明": "Shodan 无字段原始字符串按服务 Banner 解释，不自行改成 Server 识别字段；http.title 映射为 title。"
+  },
+  {
+    "题号": "M084-S004",
+    "自然语言输入": "把这条 Google Dork 转换为 FOFA：intitle:\"Grafana\" intext:\"JavaScript\"",
+    "查询语句": "title=\"Grafana\" && body=\"JavaScript\"",
+    "作答说明": "intitle 与 intext 的搜索意图分别映射。"
+  },
+  {
+    "题号": "M085-S001",
+    "自然语言输入": "把这个 urlscan.io 搜索意图转换成 FOFA：HTML 包含 login，并且域名包含 bet、casino 或 kasino。",
+    "查询语句": "body=\"login\" && (host=\"bet\" || host=\"casino\" || host=\"kasino\")",
+    "作答说明": "HTML 条件与三个域名词候选组合；host 对域名的表达边界同 M005。"
+  },
+  {
+    "题号": "M086-S006",
+    "自然语言输入": "把这条 Hunter 查询转成 FOFA：domain=\"google\"&&domain.suffix!=\"google.com\"&&web.title=\"\"",
+    "查询语句": "host=\"google\" && domain!=\"google.com\" && title==\"\"",
+    "作答说明": "Hunter domain 关键词对应访问主机，suffix 排除对应主域；空标题采用存在且为空。"
+  },
+  {
+    "题号": "M087-S009",
+    "自然语言输入": "将这条 Censys 搜索转换为 FOFA：host.services.endpoints.http.headers: (key: \"server\" and value: \"Tengine\") or host.services.endpoints.http.headers: (key: \"x-cache\" and value: \"MISS\")",
+    "查询语句": "(header=\"Server: Tengine\" || header=\"X-Cache: MISS\")",
+    "作答说明": "将 key/value 成对合并为头行片段，避免 key 与 value 来自不同头字段；只近似保留源平台语义，大小写、空白及 value 完全/包含差异未执行验证。"
+  },
+  {
+    "题号": "M088-S004",
+    "自然语言输入": "修正这条 FOFA 查询，意图是搜索香港地区、Server 精确为 Apache，并排除 ASN 4134：asn!=”4134″ && region=”HK” && server==”Apache”",
+    "查询语句": "country=\"HK\" && server==\"Apache\" && asn!=\"4134\"",
+    "作答说明": "香港用 country HK，修复弯引号；Server 保留完全匹配。"
+  },
+  {
+    "题号": "M089-S010",
+    "自然语言输入": "修正这条 FOFA 查询。意图：HFS 的 80 端口都要；8080 端口仅状态码为 200 时要。原查询：app=\"HFS\" && port=\"80\" |｜ app=\"HFS” && port=\"8080\" && status_code=\"200\"",
+    "查询语句": "app=\"HFS\" && (port=\"80\" || (port=\"8080\" && status_code=\"200\"))",
+    "作答说明": "HFS 80 端口分支不受 200 状态码限制。"
+  },
+  {
+    "题号": "M090-S008",
+    "自然语言输入": "HTTP/2.0 200 OK\nContent-Length: 1171\nAccept-Ranges: bytes\nCache-Control: max-age=900\nCache-Control: public, max-age=900, stale-while-revalidate=60\nContent-Type: text/html; charset=utf-8\nDate: Mon, 14 Sep 2026 07:38:38 GMT\nEtag: \"6aa522a3-493\"\nLast-Modified: Sat, 12 Sep 2026 10:00:03 GMT\nServer: nginx\nVary: Accept-Encoding\n\n依据上面的响应片段生成搜索语句。Etag、Content-Length 保留材料中的值，其余响应头只要求字段名存在。本题不限定状态码。",
+    "查询语句": "header=\"Etag: \\\"6aa522a3-493\\\"\" && header=\"Content-Length: 1171\" && header=\"Accept-Ranges:\" && header=\"Cache-Control:\" && header=\"Content-Type:\" && header=\"Date:\" && header=\"Last-Modified:\" && header=\"Server:\" && header=\"Vary:\"",
+    "作答说明": "Etag 与 Content-Length 保留值；其他响应头只要求字段名，重复 Cache-Control 只需存在一次；不限定状态码或 HTTP 版本。"
+  },
+  {
+    "题号": "M091-S009",
+    "自然语言输入": "搜索开放 1000000 端口的资产。",
+    "查询语句": "该需求不能直接转换为FOFA搜索语句",
+    "作答说明": "端口 1000000 超出有效范围，按 README 非法端口示例处理。"
+  },
+  {
+    "题号": "M092-S007",
+    "自然语言输入": "搜索地址或网段为 1.2.3.4.5 的资产。",
+    "查询语句": "该需求不能直接转换为FOFA搜索语句",
+    "作答说明": "1.2.3.4.5 不是合法 IP 地址或 CIDR 网段，不猜测修正值。"
+  },
+  {
+    "题号": "M093-S004",
+    "自然语言输入": "查同一条资产记录，国家代码必须等于 US，同时国家代码又必须不等于 US。",
+    "查询语句": "该需求不能直接转换为FOFA搜索语句",
+    "作答说明": "同一记录同时要求国家等于和不等于 US，无可满足的条件；按用户授权口径使用固定答案。"
+  },
+  {
+    "题号": "M094-S004",
+    "自然语言输入": "帮我查最安全的网站。",
+    "查询语句": "该需求不能直接转换为FOFA搜索语句",
+    "作答说明": "“最安全”缺少客观、可检索的判定标准。"
+  },
+  {
+    "题号": "M095-S010",
+    "自然语言输入": "找出当前正在运行的容器内存使用率超过 80% 的服务器，没有容器监控数据或运行时访问权限。",
+    "查询语句": "该需求不能直接转换为FOFA搜索语句",
+    "作答说明": "FOFA 公网测绘不提供题干要求的当前容器内存利用率，且题目明确无监控数据或运行时权限。"
+  },
+  {
+    "题号": "M096-S001",
+    "自然语言输入": "阅读这份官方文档的 TCP Agent Listener Port 一节，提取示例诊断响应中以产品名称或 Remoting 开头的全部字段名。把它们组合成FOFA查询：网页正文或服务响应原文出现任意一个字段名都要，不限定端口，不保留示例中的版本和会话值。https://www.jenkins.io/doc/book/security/services/",
+    "查询语句": "(body=\"Jenkins-Agent-Protocols\" || body=\"Jenkins-Version\" || body=\"Jenkins-Session\" || body=\"Remoting-Minimum-Version\" || banner=\"Jenkins-Agent-Protocols\" || banner=\"Jenkins-Version\" || banner=\"Jenkins-Session\" || banner=\"Remoting-Minimum-Version\")",
+    "作答说明": "来自指定官方章节的四个字段名：Jenkins-Agent-Protocols、Jenkins-Version、Jenkins-Session、Remoting-Minimum-Version；排除 Client、Server，不附版本、会话值或端口。"
+  },
+  {
+    "题号": "M097-S001",
+    "自然语言输入": "帮我找和https://octodex.github.com/ 网站图标相同的其他资产。",
+    "查询语句": "icon_hash=\"-1493334710\" && host!=\"octodex.github.com\"",
+    "作答说明": "下载源站 HTML 指定的 /favicon.ico（6518 字节），计算 MIME Base64 的有符号 MurmurHash3 32 位值；排除源访问主机。哈希计算有已知向量自检，未在 FOFA 实测匹配。"
+  },
+  {
+    "题号": "M098-S001",
+    "自然语言输入": "找和msp.gov.cn.poliec.com  一样仿冒特征的网站，总结搜索语句",
+    "查询语句": "host=\".gov.cn.\" && domain!=\"gov.cn\"",
+    "作答说明": "采用通用的政府域名嫁接线索：访问地址含 .gov.cn.，但资产根域不是 gov.cn；包含 poliec.com 示例的结构，不擅自改拼写。这是候选特征查询，不等于恶意认定；host 含完整 URL 可能造成路径误命中。"
+  },
+  {
+    "题号": "M099-S001",
+    "自然语言输入": "CVE-2021-41773对应的产品在FOFA上怎么搜？",
+    "查询语句": "app=\"APACHE-Apache-HTTP-Server\"",
+    "作答说明": "Apache 官方安全公告将 CVE-2021-41773 归属于 Apache HTTP Server；题目问对应产品，不额外限定 2.4.49 或声称命中即存在漏洞。具体 app 标签未完成受限规则库核验。"
+  },
+  {
+    "题号": "M100-S001",
+    "自然语言输入": "查找使用以下 TLS 证书的资产：证书颁发者通用名称为 ZeroSSL ECC DV SSL CA 2，证书详情中的 Serial Number 显示为 63:BD:83:71:62:14:83:6E:F8:00:75:35:61:61:EB:06。 转换成fofa能查的特征。",
+    "查询语句": "cert.issuer.cn==\"ZeroSSL ECC DV SSL CA 2\" && cert.sn=\"132577581667764526475870473477991557894\"",
+    "作答说明": "颁发者 CN 完全匹配，十六进制序列号无损转换为十进制字符串：132577581667764526475870473477991557894，不经过浮点数。"
+  }
+]
